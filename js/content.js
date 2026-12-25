@@ -39,9 +39,10 @@ const renderNotes = ({ notes }) => {
   if (!Array.isArray(notes)) return '';
   const items = notes.filter(note => typeof note?.text === 'string' && note.text.trim());
   if (!items.length) return '';
-  return `<ul class="paper-notes">${items.map(({ text, marker }) =>
-    `<li data-marker="${escapeHTML(marker ?? defaultNoteMarker)}"><span>${formatNote(text)}</span></li>`
-  ).join('')}</ul>`;
+  return `<ul class="paper-notes">${items.map(({ text, marker = defaultNoteMarker }) => {
+    const icon = marker ? `<span class="note-marker" data-marker="${escapeHTML(marker)}" aria-hidden="true"></span>` : '';
+    return `<li>${icon}<span>${formatNote(text)}</span></li>`;
+  }).join('')}</ul>`;
 };
 
 const normalizePublication = (paper = {}) => {
