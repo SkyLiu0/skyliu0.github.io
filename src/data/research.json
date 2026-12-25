@@ -1,6 +1,6 @@
 {
   "_template": {
-    "marker": "•",
+    "marker": "◆",
     "markerOptions": [
       "•",
       "◦",
@@ -8,18 +8,17 @@
       "▫",
       "—",
       "◇",
-      "◆"
+      "◆",
+      ""
     ],
     "title": "Research topic",
     "intro": "A short description of your research focus."
   },
   "items": [
     {
-      "marker": "◆",
       "title": "Linear programming"
     },
     {
-      "marker": "◆",
       "title": "Optimization algorithms"
     }
   ],

@@ -532,6 +532,60 @@ h2 {
     margin-top: 2px
 }
 
+.paper-notes {
+    display: grid;
+    gap: 3px;
+    margin: 7px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere
+}
+
+.paper-notes li {
+    display: flex;
+    gap: 8px
+}
+
+.paper-notes li:not([data-marker=""])::before {
+    content: "";
+    box-sizing: border-box;
+    flex: none;
+    width: 4px;
+    height: 4px;
+    margin-top: calc(.5lh - 2px);
+    border: 1px solid var(--accent);
+    background: var(--accent)
+}
+
+.paper-notes li:is([data-marker="◆"], [data-marker="◇"])::before {
+    transform: rotate(45deg)
+}
+
+.paper-notes li:is([data-marker="•"], [data-marker="◦"])::before {
+    border-radius: 50%
+}
+
+.paper-notes li:is([data-marker="◇"], [data-marker="◦"], [data-marker="▫"])::before {
+    background: transparent
+}
+
+.paper-notes li[data-marker="—"]::before {
+    width: 6px;
+    border: 0;
+    transform: scaleY(.25)
+}
+
+.paper-notes a {
+    color: var(--accent)
+}
+
+.paper-notes a:hover {
+    text-decoration: underline
+}
+
 .paper-links {
     display: flex;
     gap: 18px;

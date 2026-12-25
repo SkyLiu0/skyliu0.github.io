@@ -3,6 +3,8 @@ const papersToggle = document.querySelector('#papers-toggle');
 const DEFAULT_VISIBLE_COUNT = 5;
 const LOAD_MORE_COUNT = 5;
 let allPublications = [];
+let defaultNoteMarker = '◆';
+const escapeHTML = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 let authorHighlightEnabled = true;
 let authorHighlightNames = [];
 let visiblePaperCount = DEFAULT_VISIBLE_COUNT;
@@ -27,6 +29,21 @@ const formatAuthors = (text) => {
   });
   return source;
 };
+const formatNote = text => escapeHTML(text).split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\))/gi).map((part, i) => {
+  if (i % 2 === 0) return formatMarked(part);
+  const split = part.indexOf('](');
+  return `<a href="${part.slice(split + 2, -1)}" target="_blank" rel="noreferrer">${formatMarked(part.slice(1, split))}</a>`;
+}).join('');
+
+const renderNotes = ({ notes }) => {
+  if (!Array.isArray(notes)) return '';
+  const items = notes.filter(note => typeof note?.text === 'string' && note.text.trim());
+  if (!items.length) return '';
+  return `<ul class="paper-notes">${items.map(({ text, marker }) =>
+    `<li data-marker="${escapeHTML(marker ?? defaultNoteMarker)}"><span>${formatNote(text)}</span></li>`
+  ).join('')}</ul>`;
+};
+
 const normalizePublication = (paper = {}) => {
   paper = paper && typeof paper === 'object' ? paper : {};
   return {
@@ -35,6 +52,7 @@ const normalizePublication = (paper = {}) => {
   title: String(paper.title ?? ''),
   authors: String(paper.authors ?? ''),
   venue: String(paper.venue ?? ''),
+  notes: paper.notes,
   links: Array.isArray(paper.links) ? paper.links.filter(Boolean).map((link) => ({
     label: String(link.label ?? ''),
     url: String(link.url ?? '#')
@@ -51,7 +69,7 @@ const renderPapers = (publications, animate = true, revealFrom = 0) => {
   }
   paperList.innerHTML = visiblePapers.map((paper, index) => {
     const revealClass = animate && index >= revealFrom ? ' reveal' : '';
-    return `<article class="paper${revealClass}" style="--delay:${(index - revealFrom) * 80}ms"><div class="paper-year">${paper.year}</div><div class="paper-main"><p class="paper-type">${paper.type}</p><h3>${paper.title}</h3><p class="paper-meta"><span class="paper-authors">${formatAuthors(paper.authors)}</span><span class="paper-venue">${paper.venue}</span></p><div class="paper-links">${paper.links.map(link => `<a href="${link.url}" ${link.url !== '#' ? 'target="_blank" rel="noreferrer"' : ''}>${link.label} <span>↗</span></a>`).join('')}</div></div><span class="paper-index">${index + 1}</span></article>`;
+    return `<article class="paper${revealClass}" style="--delay:${(index - revealFrom) * 80}ms"><div class="paper-year">${paper.year}</div><div class="paper-main"><p class="paper-type">${paper.type}</p><h3>${paper.title}</h3><p class="paper-meta"><span class="paper-authors">${formatAuthors(paper.authors)}</span><span class="paper-venue">${paper.venue}</span></p>${renderNotes(paper)}<div class="paper-links">${paper.links.map(link => `<a href="${link.url}" ${link.url !== '#' ? 'target="_blank" rel="noreferrer"' : ''}>${link.label} <span>↗</span></a>`).join('')}</div></div><span class="paper-index">${index + 1}</span></article>`;
   }).join('');
   if (animate) paperList.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   papersToggle.hidden = allPublications.length <= DEFAULT_VISIBLE_COUNT;
@@ -59,7 +77,13 @@ const renderPapers = (publications, animate = true, revealFrom = 0) => {
 };
 
 const loadContent = async () => {
-  try { const response = await fetch('src/data/publications.json'); if (!response.ok) throw new Error('Could not load publications'); const data = await response.json(); renderPapers(data.items || data); }
+  try {
+    const response = await fetch('src/data/publications.json');
+    if (!response.ok) throw new Error('Could not load publications');
+    const data = await response.json();
+    defaultNoteMarker = data._template?.marker ?? '◆';
+    renderPapers(data.items || data);
+  }
   catch (error) { paperList.innerHTML = '<p class="paper-error">Publications are temporarily unavailable.</p>'; }
 };
 papersToggle.addEventListener('click', () => {
@@ -112,8 +136,12 @@ const loadResearch = async () => {
     if (!response.ok) throw new Error('Could not load research topics');
     const data = await response.json();
     document.querySelector('#research-intro').innerHTML = formatMarked(data.intro ?? '');
-    const defaultMarker = data._template?.marker ?? '•';
-    document.querySelector('#research-topics').innerHTML = (data.items || []).map(item => `<span><span class="topic-marker">${formatMarked(item.marker ?? defaultMarker)}</span>${formatMarked(item.title)}</span>`).join('');
+    const defaultMarker = data._template?.marker ?? '◆';
+    document.querySelector('#research-topics').innerHTML = (data.items || []).map(item => {
+      const marker = item.marker ?? defaultMarker;
+      const prefix = marker ? `<span class="topic-marker" aria-hidden="true">${escapeHTML(marker)}</span>` : '';
+      return `<span>${prefix}${formatMarked(item.title)}</span>`;
+    }).join('');
   } catch (error) { console.warn('Research topics could not be loaded.', error); }
 };
 

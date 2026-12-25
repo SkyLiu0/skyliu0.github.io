@@ -5,6 +5,30 @@
     "title": "Paper title",
     "authors": "Author One, Tianhao Liu, Author Two",
     "venue": "Journal or conference name",
+    "marker": "◆",
+    "markerOptions": [
+      "◆",
+      "◇",
+      "•",
+      "◦",
+      "▪",
+      "▫",
+      "—",
+      ""
+    ],
+    "notes": [
+      {
+        "marker": "◇",
+        "text": "Cited by [Example Paper](https://example.com)."
+      },
+      {
+        "text": "Featured in **Example Newsletter**."
+      },
+      {
+        "marker": "",
+        "text": "An earlier version appeared at ISMP 2024."
+      }
+    ],
     "links": [
       {
         "label": "Paper",
@@ -16,9 +40,27 @@
     {
       "year": "2026",
       "type": "Preprint",
+      "title": "On Finite Identification in PDHG for Linear Programming",
+      "authors": "Tianhao Liu, Haihao Lu, Dongdong Ge",
+      "venue": "arXiv preprint",
+      "links": [
+        {
+          "label": "arXiv",
+          "url": "https://arxiv.org/abs/2612.41255"
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "type": "Preprint",
       "title": "A Curved-Path Refinement of the Kalai—Kleitman Diameter Bound",
       "authors": "Tianhao Liu, Dongdong Ge, Yinyu Ye",
       "venue": "arXiv preprint",
+      "notes": [
+        {
+          "text": "Cited in [OpenAI's disproof of the polynomial Hirsch conjecture](https://github.com/openai/math/blob/main/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf)."
+        }
+      ],
       "links": [
         {
           "label": "arXiv",

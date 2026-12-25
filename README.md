@@ -141,14 +141,14 @@ JSON 中需要换行时使用 `\n`，空一行使用 `\n\n`。
 {
   "_template": {
     "intro": "A short description of your research focus.",
-    "marker": "•",
-    "markerOptions": ["•", "◦", "▪", "▫", "—", "◇", "◆"],
+    "marker": "◆",
+    "markerOptions": ["•", "◦", "▪", "▫", "—", "◇", "◆", ""],
     "title": "Research topic"
   },
   "intro": "My research mainly focuses on **linear programming algorithms**.",
   "items": [
     {
-      "marker": "•",
+      "marker": "◆",
       "title": "Linear programming"
     }
   ]
@@ -157,7 +157,7 @@ JSON 中需要换行时使用 `\n`，空一行使用 `\n\n`。
 
 - `intro`：Research 区域的介绍段落。
 - `items`：研究方向列表。
-- `marker`：研究方向前的标记，默认使用 `•`；也可以改成 `—`、`◇` 等自定义符号。
+- `marker`：研究方向前的标记，省略时继承 `_template.marker`（默认 `◆`），填写 `""` 可取消标记和间距；也可以改成 `—`、`◇` 等自定义符号。
 - `markerOptions`：模板中预先列出的可选标记，方便复制；它不会被页面直接显示。
 - `title` 支持 `**加粗**` 和 `*斜体*`。
 
@@ -172,6 +172,11 @@ JSON 中需要换行时使用 `\n`，空一行使用 `\n\n`。
   "title": "Paper title",
   "authors": "Author One, Tianhao Liu, Author Two",
   "venue": "arXiv preprint",
+  "notes": [
+    { "marker": "◇", "text": "Cited by [Example Paper](https://example.com)." },
+    { "text": "Featured in **Example Newsletter**." },
+    { "marker": "", "text": "An earlier version appeared at ISMP 2024." }
+  ],
   "links": [
     {
       "label": "arXiv",
@@ -182,6 +187,10 @@ JSON 中需要换行时使用 `\n`，空一行使用 `\n\n`。
 ```
 
 字段缺失时会显示为空，空对象 `{}` 也会被接受为一条空白记录，不会让整个列表停止渲染。
+
+可选的 `notes` 数组每条显示一行备注，位于期刊名和论文链接之间。支持纯文本、`**加粗**`、`*斜体*` 和 `[文字](https://example.com)`。省略或留空时不占空间。
+
+每条备注使用对象格式，`text` 为空或缺失时跳过。每条备注的 `marker` 可从 `_template.markerOptions` 复制。省略时沿用 `_template.marker`，修改它可以统一调整默认标记。默认使用小号蓝色菱形 `◆`，填写 `"marker": ""` 可取消标记和间距。
 
 论文显示数量由 `js/content.js` 顶部两个变量控制：
 
