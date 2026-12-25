@@ -35,13 +35,21 @@ const formatNote = text => escapeHTML(text).split(/(\[[^\]]+\]\(https?:\/\/[^\s)
   return `<a href="${part.slice(split + 2, -1)}" target="_blank" rel="noreferrer">${formatMarked(part.slice(1, split))}</a>`;
 }).join('');
 
+const markerShapes = new Set(['◆', '◇', '•', '◦', '▪', '▫', '—']);
+const renderMarker = marker => {
+  if (!marker) return '';
+  const symbol = escapeHTML(marker);
+  return markerShapes.has(marker)
+    ? `<span class="list-marker" data-marker="${symbol}" aria-hidden="true"></span>`
+    : `<span class="custom-marker" aria-hidden="true">${symbol}</span>`;
+};
+
 const renderNotes = ({ notes }) => {
   if (!Array.isArray(notes)) return '';
   const items = notes.filter(note => typeof note?.text === 'string' && note.text.trim());
   if (!items.length) return '';
   return `<ul class="paper-notes">${items.map(({ text, marker = defaultNoteMarker }) => {
-    const icon = marker ? `<span class="note-marker" data-marker="${escapeHTML(marker)}" aria-hidden="true"></span>` : '';
-    return `<li>${icon}<span>${formatNote(text)}</span></li>`;
+    return `<li>${renderMarker(marker)}<span>${formatNote(text)}</span></li>`;
   }).join('')}</ul>`;
 };
 
@@ -72,16 +80,17 @@ const renderPapers = (publications, animate = true, revealFrom = 0) => {
     const revealClass = animate && index >= revealFrom ? ' reveal' : '';
     return `<article class="paper${revealClass}" style="--delay:${(index - revealFrom) * 80}ms"><div class="paper-year">${paper.year}</div><div class="paper-main"><p class="paper-type">${paper.type}</p><h3>${paper.title}</h3><p class="paper-meta"><span class="paper-authors">${formatAuthors(paper.authors)}</span><span class="paper-venue">${paper.venue}</span></p>${renderNotes(paper)}<div class="paper-links">${paper.links.map(link => `<a href="${link.url}" ${link.url !== '#' ? 'target="_blank" rel="noreferrer"' : ''}>${link.label} <span>↗</span></a>`).join('')}</div></div><span class="paper-index">${index + 1}</span></article>`;
   }).join('');
-  if (animate) paperList.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  if (animate && observer) paperList.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   papersToggle.hidden = allPublications.length <= DEFAULT_VISIBLE_COUNT;
   papersToggle.textContent = visiblePaperCount >= allPublications.length ? 'Show less' : 'Show more';
 };
 
-const loadContent = async () => {
+const loadContent = async (profileReady) => {
   try {
     const response = await fetch('src/data/publications.json');
     if (!response.ok) throw new Error('Could not load publications');
     const data = await response.json();
+    await profileReady;
     defaultNoteMarker = data._template?.marker ?? '◆';
     renderPapers(data.items || data);
   }
@@ -140,8 +149,7 @@ const loadResearch = async () => {
     const defaultMarker = data._template?.marker ?? '◆';
     document.querySelector('#research-topics').innerHTML = (data.items || []).map(item => {
       const marker = item.marker ?? defaultMarker;
-      const prefix = marker ? `<span class="topic-marker" aria-hidden="true">${escapeHTML(marker)}</span>` : '';
-      return `<span>${prefix}${formatMarked(item.title)}</span>`;
+      return `<span>${renderMarker(marker)}<span>${formatMarked(item.title)}</span></span>`;
     }).join('');
   } catch (error) { console.warn('Research topics could not be loaded.', error); }
 };
@@ -172,8 +180,12 @@ const loadProfile = async () => {
       const content = href ? `<a class="fact-email" href="${href}">${value}</a>` : value;
       return `<span><b>${formatMarked(fact.label ?? '')}</b>${content}</span>`;
     }).join('');
-    document.querySelector('.portrait-frame img').src = profile.portrait;
-    document.querySelector('.portrait-frame img').alt = `${profile.name} portrait`;
+    const portrait = document.querySelector('.portrait-frame img');
+    if (profile.portrait && portrait.getAttribute('src') !== profile.portrait) {
+      portrait.closest('picture')?.querySelector('source')?.remove();
+      portrait.src = profile.portrait;
+    }
+    portrait.alt = `${profile.name} portrait`;
     document.querySelector('.email-link').href = `mailto:${profile.email}`;
     document.querySelector('.email-link').firstChild.textContent = `${profile.email} `;
     const profileIcons = profile.profileIcons || [];
@@ -183,17 +195,44 @@ const loadProfile = async () => {
     }).join('');
   } catch (error) { console.warn('Profile data could not be loaded.', error); }
 };
-const root = document.documentElement; const themeButton = document.querySelector('.theme-toggle'); const menuButton = document.querySelector('.menu-toggle'); const siteHeader = document.querySelector('.site-header'); const mobileMenu = document.querySelector('.mobile-nav'); const desktopMenu = document.querySelector('#primary-navigation'); const storedTheme = localStorage.getItem('theme');
+const root = document.documentElement;
+const themeButton = document.querySelector('.theme-toggle');
+const menuButton = document.querySelector('.menu-toggle');
+const siteHeader = document.querySelector('.site-header');
+const mobileMenu = document.querySelector('.mobile-nav');
+const desktopMenu = document.querySelector('#primary-navigation');
+let storedTheme;
+try { storedTheme = localStorage.getItem('theme'); }
+catch { /* Storage is optional. Use the system theme. */ }
 mobileMenu.innerHTML = desktopMenu.innerHTML;
 if (storedTheme === 'dark' || (!storedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) root.dataset.theme = 'dark';
 const updateThemeLabel = () => themeButton.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); updateThemeLabel();
-themeButton.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', root.dataset.theme); updateThemeLabel(); });
-const closeMobileMenu = () => { siteHeader.classList.remove('menu-open'); document.body.classList.remove('mobile-menu-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Open navigation'); };
+themeButton.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  updateThemeLabel();
+  try { localStorage.setItem('theme', root.dataset.theme); }
+  catch { /* Keep the selection for this page only. */ }
+});
+const closeMobileMenu = () => {
+  if (!siteHeader.classList.contains('menu-open')) return;
+  siteHeader.classList.remove('menu-open'); document.body.classList.remove('mobile-menu-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Open navigation'); };
 menuButton.addEventListener('click', () => { const isOpen = siteHeader.classList.toggle('menu-open'); document.body.classList.toggle('mobile-menu-open', isOpen); menuButton.setAttribute('aria-expanded', String(isOpen)); menuButton.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation'); });
 mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobileMenu));
 document.addEventListener('click', event => { if (siteHeader.classList.contains('menu-open') && !siteHeader.contains(event.target) && !mobileMenu.contains(event.target)) closeMobileMenu(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMobileMenu(); });
 window.addEventListener('scroll', closeMobileMenu, { passive: true });
 document.querySelector('#year').textContent = new Date().getFullYear();
-const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); }), { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el)); loadResearch(); loadProfile().then(() => loadContent());
+const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('is-visible');
+    observer.unobserve(entry.target);
+  }
+}, { threshold: 0.12 }) : null;
+if (observer) {
+  root.classList.add('reveal-enabled');
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+loadResearch();
+const profileReady = loadProfile();
+loadContent(profileReady);

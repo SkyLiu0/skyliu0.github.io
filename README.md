@@ -47,6 +47,8 @@ python3 -m http.server 8000
 | `quickFacts`    | array  | About 下方的快速信息           |
 | `profileIcons`  | array  | Contact 区域的社交图标和链接   |
 
+首页通过 `<picture>` 优先加载 `img/sky_at_ubc.webp`，不支持 WebP 的浏览器使用原始 JPG。更换照片时可以直接修改 `about.json` 的 `portrait`。若要让新照片也在首屏提前加载，请同步更新 `index.html` 中的 JPG 和 WebP 路径。
+
 ### `quickFacts`
 
 每项必须有 `label`，内容可以直接写在 `value` 中，也可以用 `key` 引用 `about.json` 顶层字段。两者不要同时使用。
@@ -142,7 +144,7 @@ JSON 中需要换行时使用 `\n`，空一行使用 `\n\n`。
   "_template": {
     "intro": "A short description of your research focus.",
     "marker": "◆",
-    "markerOptions": ["•", "◦", "▪", "▫", "—", "◇", "◆", ""],
+    "markerOptions": ["◆", "◇", "•", "◦", "▪", "▫", "—", ""],
     "title": "Research topic"
   },
   "intro": "My research mainly focuses on **linear programming algorithms**.",
@@ -158,7 +160,7 @@ JSON 中需要换行时使用 `\n`，空一行使用 `\n\n`。
 - `intro`：Research 区域的介绍段落。
 - `items`：研究方向列表。
 - `marker`：研究方向前的标记，省略时继承 `_template.marker`（默认 `◆`），填写 `""` 可取消标记和间距；也可以改成 `—`、`◇` 等自定义符号。
-- `markerOptions`：模板中预先列出的可选标记，方便复制；它不会被页面直接显示。
+- `markerOptions`：Research 和论文备注共用这组备选标记，支持实心和空心的菱形、圆形、方形，以及短线和空字符串。
 - `title` 支持 `**加粗**` 和 `*斜体*`。
 
 ## `publications.json`

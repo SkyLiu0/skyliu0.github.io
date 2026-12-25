@@ -6,16 +6,7 @@
     "authors": "Author One, Tianhao Liu, Author Two",
     "venue": "Journal or conference name",
     "marker": "◆",
-    "markerOptions": [
-      "◆",
-      "◇",
-      "•",
-      "◦",
-      "▪",
-      "▫",
-      "—",
-      ""
-    ],
+    "markerOptions": ["◆", "◇", "•", "◦", "▪", "▫", "—", ""],
     "notes": [
       {
         "marker": "◇",

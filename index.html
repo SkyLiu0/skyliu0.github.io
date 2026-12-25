@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#f5f7fb">
     <title>Tianhao Liu | Homepage</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="preload" href="js/content.js" as="script">
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/site.css">
 </head>
@@ -45,7 +46,12 @@
             </div>
             <div class="portrait-card reveal reveal-delay">
                 <div class="portrait-frame">
-                    <div class="portrait-image"><img src="img/sky_at_ubc.jpg" alt="Tianhao Liu at UBC"></div><svg
+                    <div class="portrait-image">
+                        <picture>
+                            <source type="image/webp" srcset="img/sky_at_ubc.webp">
+                            <img src="img/sky_at_ubc.jpg" alt="Tianhao Liu at UBC" fetchpriority="high">
+                        </picture>
+                    </div><svg
                         class="polytope-frame" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
                         <g class="polytope-cuts">
                             <!-- Cutting planes continue through both ends of each selected boundary edge. -->

@@ -1,16 +1,7 @@
 {
   "_template": {
     "marker": "◆",
-    "markerOptions": [
-      "•",
-      "◦",
-      "▪",
-      "▫",
-      "—",
-      "◇",
-      "◆",
-      ""
-    ],
+    "markerOptions": ["◆", "◇", "•", "◦", "▪", "▫", "—", ""],
     "title": "Research topic",
     "intro": "A short description of your research focus."
   },
